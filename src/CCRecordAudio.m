@@ -134,6 +134,23 @@ static void StartButton(id self, SEL cmd) {
     originalStartButton(self, cmd);
 }
 
+@interface NSObject (CCRARecordingShortcut)
+- (BOOL)isEnabled;
+- (void)_startRecording;
+- (void)_stopRecording;
+@end
+
+static BOOL ToggleRecording(id self, SEL cmd) {
+    // iOS 10.3's original _toggleState dismisses Control Center, then queues
+    // this same action on the main queue. Keep its action and return value,
+    // but leave dismissal to the user instead of closing the panel here.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if ([self isEnabled]) [self _stopRecording];
+        else [self _startRecording];
+    });
+    return YES;
+}
+
 static void Hook(Class cls, const char *name, IMP replacement, IMP *original) {
     SEL selector = sel_registerName(name);
     Method method = cls ? class_getInstanceMethod(cls, selector) : NULL;
@@ -161,6 +178,7 @@ __attribute__((constructor)) static void Init(void) {
         Hook(shortcut, "glyphImageForState:", (IMP)Glyph, NULL);
         Hook(shortcut, "glyphImageForState:section:", (IMP)GlyphForSection, NULL);
         Hook(shortcut, "_startRecording", (IMP)StartButton, (IMP *)&originalStartButton);
+        Hook(shortcut, "_toggleState", (IMP)ToggleRecording, NULL);
         Hook(objc_getClass("CCUIShortcutButtonController"), "_createButtonView", (IMP)CreateButton, (IMP *)&originalCreateButton);
         Hook(objc_getClass("CCUIControlCenterPushButton"), "layoutSubviews", (IMP)ButtonLayout, (IMP *)&originalButtonLayout);
         Class recorder = objc_getClass("RPScreenRecorder");

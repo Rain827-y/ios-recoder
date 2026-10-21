@@ -82,11 +82,11 @@ def main():
         }
         control = b'''Package: local.ccrecordaudio
 Name: CCRecord Audio (iOS 10.3)
-Version: 0.1.3
+Version: 0.1.6
 Architecture: iphoneos-arm
 Depends: mobilesubstrate, firmware (>= 10.3), firmware (<< 10.4)
 Conflicts: com.cabralcole.ccrecord
-Description: CCRecord fork for iOS 10.3, native-style record glyph, microphone disabled, no diagnostics.
+Description: CCRecord fork for iOS 10.3, keep Control Center open, microphone disabled, no diagnostics.
 Author: Local development, based on Cole Cabral CCRecord
 Maintainer: Local development
 Section: Tweaks
@@ -94,7 +94,7 @@ Section: Tweaks
         package = ar([('debian-binary', b'2.0\n'),
                       ('control.tar.gz', archive({'control': (control, 0o644)})),
                       ('data.tar.gz', archive(entries))])
-        output = ROOT / 'dist/local.ccrecordaudio_0.1.3_iphoneos-arm.deb'
+        output = ROOT / 'dist/local.ccrecordaudio_0.1.6_iphoneos-arm.deb'
         output.parent.mkdir(exist_ok=True)
         output.write_bytes(package)
         print('Package:', output, 'SHA256:', hashlib.sha256(package).hexdigest(), flush=True)

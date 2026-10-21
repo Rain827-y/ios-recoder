@@ -7,4 +7,5 @@ _
 build/
 dist/*
 !dist/local.ccrecordaudio_0.1.3_iphoneos-arm.deb
+!dist/local.ccrecordaudio_0.1.6_iphoneos-arm.deb
 __pycache__/

@@ -3,3 +3,8 @@ obj
 theos
 _
 *.deb
+.toolchain/
+build/
+dist/*
+!dist/local.ccrecordaudio_0.1.3_iphoneos-arm.deb
+__pycache__/

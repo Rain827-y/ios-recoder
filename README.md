@@ -4,7 +4,7 @@
 
 ## 当前版本与验证状态
 
-`0.1.7` 在 **设置 → CCRecord 录屏 → 录屏码率** 提供 **8、12、16 Mb/s** 三档，首次安装默认 8 Mb/s。修改从下一段录像开始生效。按目标码率估算，每分钟视频分别约 60、90、120 MB，实际大小随内容变化。安装包为 `dist/local.ccrecordaudio_0.1.7_iphoneos-arm.deb`，适用于已安装 MobileSubstrate 和 PreferenceLoader 的 arm64 iOS 10.2–10.3 设备。
+`0.1.8` 为设置列表中的 **CCRecord 录屏** 加入红底白色录制图标。在 **设置 → CCRecord 录屏 → 录屏码率** 可选择 **8、12、16 Mb/s** 三档，首次安装默认 8 Mb/s。修改从下一段录像开始生效。按目标码率估算，每分钟视频分别约 60、90、120 MB，实际大小随内容变化。安装包为 `dist/local.ccrecordaudio_0.1.8_iphoneos-arm.deb`，适用于已安装 MobileSubstrate 和 PreferenceLoader 的 arm64 iOS 10.2–10.3 设备。
 
 在 iPad Pro 9.7 英寸（iOS 10.2.1）上用 ffprobe 检查实际录制的 H.264 视频轨道，8、12、16 Mb/s 三档的平均码率分别为 7.88、12.53、16.37 Mb/s。
 

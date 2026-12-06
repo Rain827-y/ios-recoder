@@ -90,6 +90,8 @@ def main():
             'Library/MobileSubstrate/DynamicLibraries/CCRecordAudio.plist': ((ROOT / 'CCRecordAudio.plist').read_bytes(), 0o644),
         }
         bundle = 'Library/PreferenceBundles/CCRecordPrefs.bundle/'
+        for icon in ('icon.png', 'icon@2x.png', 'icon@3x.png'):
+            entries[bundle + icon] = ((ROOT / 'resources/CCRecordPrefs' / icon).read_bytes(), 0o644)
         entries[bundle + 'CCRecordPrefs'] = ((ROOT / 'build/CCRecordPrefs').read_bytes(), 0o755)
         entries[bundle + 'Info.plist'] = (plistlib.dumps({
             'CFBundleIdentifier': 'local.ccrecordaudio.settings', 'CFBundleName': 'CCRecord',
@@ -105,11 +107,11 @@ def main():
         ]}), 0o644)
         entries['Library/PreferenceLoader/Preferences/CCRecord.plist'] = (plistlib.dumps({'entry': {
             'bundle': 'CCRecordPrefs', 'cell': 'PSLinkCell', 'detail': 'CCRASettingsController',
-            'isController': True, 'label': 'CCRecord 录屏',
+            'isController': True, 'label': 'CCRecord 录屏', 'icon': 'icon.png',
         }}), 0o644)
         control = b'''Package: local.ccrecordaudio
 Name: CCRecord Audio (iOS 10)
-Version: 0.1.7
+Version: 0.1.8
 Architecture: iphoneos-arm
 Depends: mobilesubstrate, preferenceloader, cy+cpu.arm64, firmware (>= 10.2), firmware (<< 10.4)
 Conflicts: com.cabralcole.ccrecord
@@ -121,7 +123,7 @@ Section: Tweaks
         package = ar([('debian-binary', b'2.0\n'),
                       ('control.tar.gz', archive({'control': (control, 0o644)})),
                       ('data.tar.gz', archive(entries))])
-        output = ROOT / 'dist/local.ccrecordaudio_0.1.7_iphoneos-arm.deb'
+        output = ROOT / 'dist/local.ccrecordaudio_0.1.8_iphoneos-arm.deb'
         output.parent.mkdir(exist_ok=True)
         output.write_bytes(package)
         print('Package:', output, 'SHA256:', hashlib.sha256(package).hexdigest(), flush=True)

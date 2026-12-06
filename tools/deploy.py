@@ -3,7 +3,8 @@ import hashlib
 import getpass
 import io
 import os
-from pathlib import Path
+import plistlib
+from pathlib import Path, PurePosixPath
 import sys
 import tarfile
 import time
@@ -17,11 +18,12 @@ def connect():
     client = paramiko.SSHClient()
     client.load_host_keys(os.path.expanduser('~/.ssh/known_hosts'))
     host = os.environ.get('IPHONE_HOST') or input('iPhone SSH host: ').strip()
-    password = os.environ.get('IPHONE_PASSWORD') or getpass.getpass('iPhone root SSH password: ')
+    use_keys = os.environ.get('IPHONE_USE_KEYS') == '1'
+    password = None if use_keys else os.environ.get('IPHONE_PASSWORD') or getpass.getpass('iPhone root SSH password: ')
     port = int(os.environ.get('IPHONE_PORT', '2222'))
     client.connect(host, port=port,
                    username='root', password=password,
-                   look_for_keys=False, allow_agent=False, timeout=10)
+                   look_for_keys=use_keys, allow_agent=use_keys, timeout=10)
     return client
 
 
@@ -45,6 +47,13 @@ def upload(client, path, data):
 def archive(entries):
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode='w:gz', format=tarfile.USTAR_FORMAT) as tar:
+        directories = {parent for name in entries for parent in PurePosixPath(name).parents
+                       if parent != PurePosixPath('.')}
+        for directory in sorted(directories, key=lambda p: (len(p.parts), str(p))):
+            info = tarfile.TarInfo('./' + str(directory))
+            info.type, info.mode = tarfile.DIRTYPE, 0o755
+            info.uname, info.gname = 'root', 'wheel'
+            tar.addfile(info)
         for name, (data, mode) in entries.items():
             info = tarfile.TarInfo('./' + name)
             info.uid = info.gid = 0
@@ -69,7 +78,7 @@ def ar(entries):
 def main():
     client = connect()
     try:
-        for filename in ['CCRecordAudio.dylib']:
+        for filename in ['CCRecordAudio.dylib', 'CCRecordPrefs']:
             source = ROOT / 'build' / filename
             remote = '/var/tmp/ccrecord-audio-' + filename
             upload(client, remote, source.read_bytes())
@@ -80,13 +89,31 @@ def main():
             'Library/MobileSubstrate/DynamicLibraries/CCRecordAudio.dylib': ((ROOT / 'build/CCRecordAudio.dylib').read_bytes(), 0o755),
             'Library/MobileSubstrate/DynamicLibraries/CCRecordAudio.plist': ((ROOT / 'CCRecordAudio.plist').read_bytes(), 0o644),
         }
+        bundle = 'Library/PreferenceBundles/CCRecordPrefs.bundle/'
+        entries[bundle + 'CCRecordPrefs'] = ((ROOT / 'build/CCRecordPrefs').read_bytes(), 0o755)
+        entries[bundle + 'Info.plist'] = (plistlib.dumps({
+            'CFBundleIdentifier': 'local.ccrecordaudio.settings', 'CFBundleName': 'CCRecord',
+            'CFBundleExecutable': 'CCRecordPrefs', 'CFBundlePackageType': 'BNDL',
+            'CFBundleVersion': '1', 'NSPrincipalClass': 'CCRASettingsController',
+        }), 0o644)
+        entries[bundle + 'Root.plist'] = (plistlib.dumps({'title': 'CCRecord 录屏', 'items': [
+            {'cell': 'PSGroupCell', 'label': '视频', 'footerText': '目标码率在下次开始录制时生效。'},
+            {'cell': 'PSLinkListCell', 'detail': 'PSListItemsController', 'label': '录屏码率',
+             'key': 'RPBitRateOverride', 'get': 'bitrate:', 'set': 'setBitrate:specifier:',
+             'validTitles': ['8 Mb/s', '12 Mb/s', '16 Mb/s'],
+             'validValues': [8000000, 12000000, 16000000]},
+        ]}), 0o644)
+        entries['Library/PreferenceLoader/Preferences/CCRecord.plist'] = (plistlib.dumps({'entry': {
+            'bundle': 'CCRecordPrefs', 'cell': 'PSLinkCell', 'detail': 'CCRASettingsController',
+            'isController': True, 'label': 'CCRecord 录屏',
+        }}), 0o644)
         control = b'''Package: local.ccrecordaudio
-Name: CCRecord Audio (iOS 10.3)
-Version: 0.1.6
+Name: CCRecord Audio (iOS 10)
+Version: 0.1.7
 Architecture: iphoneos-arm
-Depends: mobilesubstrate, firmware (>= 10.3), firmware (<< 10.4)
+Depends: mobilesubstrate, preferenceloader, cy+cpu.arm64, firmware (>= 10.2), firmware (<< 10.4)
 Conflicts: com.cabralcole.ccrecord
-Description: CCRecord fork for iOS 10.3, keep Control Center open, microphone disabled, no diagnostics.
+Description: Control Center screen recording with selectable 8, 12 or 16 Mb/s video bitrate.
 Author: Local development, based on Cole Cabral CCRecord
 Maintainer: Local development
 Section: Tweaks
@@ -94,7 +121,7 @@ Section: Tweaks
         package = ar([('debian-binary', b'2.0\n'),
                       ('control.tar.gz', archive({'control': (control, 0o644)})),
                       ('data.tar.gz', archive(entries))])
-        output = ROOT / 'dist/local.ccrecordaudio_0.1.6_iphoneos-arm.deb'
+        output = ROOT / 'dist/local.ccrecordaudio_0.1.7_iphoneos-arm.deb'
         output.parent.mkdir(exist_ok=True)
         output.write_bytes(package)
         print('Package:', output, 'SHA256:', hashlib.sha256(package).hexdigest(), flush=True)

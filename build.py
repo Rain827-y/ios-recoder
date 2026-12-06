@@ -1,4 +1,4 @@
-"""Build the iOS 10.3/arm64 CCRecord fork on Windows. No Apple account required."""
+"""Build the iOS 10.2–10.3 arm64 tweak and Settings bundle on Windows."""
 import os
 import json
 from pathlib import Path
@@ -25,12 +25,13 @@ def run(command):
 
 
 common = [ZIG, 'cc', '-target', 'aarch64-ios',
-          '-Xclang', '-triple', '-Xclang', 'arm64-apple-ios10.3.0',
+          '-Xclang', '-triple', '-Xclang', 'arm64-apple-ios10.2.0',
           '-isysroot', SDK, '-iframework', SDK / 'System/Library/Frameworks',
           '-isystem', SDK / 'usr/include', '-fblocks', '-O2',
           '-Wno-nullability-completeness', '-Wno-nullability-completeness-on-arrays',
           '-Wno-expansion-to-defined', '-Wno-availability', '-Wno-macro-redefined']
 run([*common, '-fobjc-arc', '-c', 'src/CCRecordAudio.m', '-o', OUT / 'CCRecordAudio.o'])
+run([*common, '-fobjc-arc', '-c', 'src/CCRecordPrefs.m', '-o', OUT / 'CCRecordPrefs.o'])
 def symbols(path):
     path = path.resolve()
     text = path.read_text()
@@ -73,11 +74,16 @@ for name in frameworks:
     stub(name, f'/System/Library/Frameworks/{name}.framework/{name}',
          symbols(SDK / f'System/Library/Frameworks/{name}.framework/{name}.tbd'))
 
+prefs = '/System/Library/PrivateFrameworks/Preferences.framework/Preferences'
+stub('Preferences', prefs, symbols(SDK / (prefs[1:] + '.tbd')))
 link = [LINKER, '-flavor', 'darwin', '-arch', 'arm64', '-platform_version',
-        'ios', '10.3', '10.3', '-syslibroot', SDK,
+        'ios', '10.2', '10.3', '-syslibroot', SDK,
         '-L' + str(stubs)]
 run([*link, '-dylib', '-install_name', '/Library/MobileSubstrate/DynamicLibraries/CCRecordAudio.dylib',
      OUT / 'CCRecordAudio.o', '-lSystem', '-lobjc',
      *[stubs / (name + '.tbd') for name in frameworks],
      '-o', OUT / 'CCRecordAudio.dylib'])
-print('Built CCRecordAudio.dylib (arm64, iOS 10.3, no diagnostics).')
+run([*link, '-bundle', OUT / 'CCRecordPrefs.o', '-lSystem', '-lobjc',
+     *[stubs / (name + '.tbd') for name in ('CoreFoundation', 'Foundation', 'UIKit', 'Preferences')],
+     '-o', OUT / 'CCRecordPrefs'])
+print('Built CCRecordAudio and CCRecordPrefs for arm64 iOS 10.2–10.3.')

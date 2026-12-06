@@ -1,10 +1,14 @@
-# CCRecord Audio — iOS 10.3.3 定制版
+# CCRecord Audio · iOS 10.2–10.3
 
 基于 [Slogutis/CCRecord](https://github.com/Slogutis/CCRecord)（MIT）修改。
 
 ## 当前版本与验证状态
 
-`0.1.6`，目标设备为越狱 iPhone 6 Plus / iOS 10.3.3 / ARM64。
+`0.1.7` 在 **设置 → CCRecord 录屏 → 录屏码率** 提供 **8、12、16 Mb/s** 三档，首次安装默认 8 Mb/s。修改从下一段录像开始生效。按目标码率估算，每分钟视频分别约 60、90、120 MB，实际大小随内容变化。安装包为 `dist/local.ccrecordaudio_0.1.7_iphoneos-arm.deb`，适用于已安装 MobileSubstrate 和 PreferenceLoader 的 arm64 iOS 10.2–10.3 设备。
+
+在 iPad Pro 9.7 英寸（iOS 10.2.1）上用 ffprobe 检查实际录制的 H.264 视频轨道，8、12、16 Mb/s 三档的平均码率分别为 7.88、12.53、16.37 Mb/s。
+
+旧版 `0.1.6` 的目标设备为越狱 iPhone 6 Plus / iOS 10.3.3 / ARM64。
 用户已确认 `0.1.0` 录屏声音正常、录制期间手机流畅。
 `0.1.1` 移除调试功能；`0.1.3` 保留麦克风关闭逻辑和原生圆角方形底盘，只重绘中央录制图标，用户已确认外观满意。
 
@@ -73,6 +77,7 @@ python tools\deploy.py
 
 部署时按提示输入手机 SSH 地址和 root 密码（密码不回显），端口默认 `2222`。
 自动化部署可用 `IPHONE_HOST`、`IPHONE_PASSWORD`、`IPHONE_PORT` 环境变量指定连接信息。
+使用已有 SSH 密钥时，可设置 `IPHONE_USE_KEYS=1`。
 首次连接前应先通过普通 SSH 核实并保存手机主机密钥，部署脚本读取当前用户的 `~/.ssh/known_hosts`。
 部署会重启 SpringBoard，请避免在游戏尚未保存或其他安装/传输任务进行时操作。
 

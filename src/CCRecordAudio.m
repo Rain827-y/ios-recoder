@@ -1,4 +1,5 @@
 #import <UIKit/UIKit.h>
+#import "Bitrate.h"
 #import <ReplayKit/ReplayKit.h>
 #import <objc/runtime.h>
 #import <dlfcn.h>
@@ -130,6 +131,10 @@ static void SystemStart(id self, SEL cmd, BOOL microphone, id window, BOOL syste
 }
 static void (*originalStartButton)(id, SEL);
 static void StartButton(id self, SEL cmd) {
+    // A fresh install uses the 8 Mb/s tier even before Settings is opened.
+    NSNumber *rate = CCRASelectedBitrate();
+    if (![CCRAReadBitrate(@"com.apple.replayd") isEqual:rate] ||
+        ![CCRAReadBitrate(@"replayd") isEqual:rate]) CCRAApplyBitrate(rate);
     [[RPScreenRecorder sharedRecorder] setMicrophoneEnabled:NO];
     originalStartButton(self, cmd);
 }

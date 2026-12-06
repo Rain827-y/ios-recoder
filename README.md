@@ -53,8 +53,6 @@
 - `build.py`：Windows 编译，使用 iOS 10.3 SDK、Zig Clang 和 LLVM Mach-O 链接器。
 - `tools/deploy.py`：在手机上用 ldid 签名、生成 DEB、安装并注销桌面。
 - `Tweak.xm`、`CCRFS/`：保留的上游原始实现，当前 Windows 构建不使用。
-- `dist/local.ccrecordaudio_0.1.3_iphoneos-arm.deb`：保留的原生风格图标版，可用于回退，无调试代码。
-- `dist/local.ccrecordaudio_0.1.6_iphoneos-arm.deb`：保持控制中心展开的版本，无音频实验或调试代码。
 
 安装包已包含在仓库 `dist` 目录；使用安装包无需自行编译。
 编译需要 Python、Zig 0.14.1、支持 Mach-O 的 LLVM 链接器，以及 iOS 10.3 SDK。SDK 和编译器不包含在仓库内。

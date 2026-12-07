@@ -7,4 +7,6 @@ _
 build/
 dist/*
 !dist/local.ccrecordaudio_0.1.8_iphoneos-arm.deb
+!dist/preferenceloader_2.2.6.deb
+!dist/PreferenceLoader-LICENSE.txt
 __pycache__/

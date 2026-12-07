@@ -54,7 +54,10 @@
 - `tools/deploy.py`：在手机上用 ldid 签名、生成 DEB、安装并注销桌面。
 - `Tweak.xm`、`CCRFS/`：保留的上游原始实现，当前 Windows 构建不使用。
 
-安装包已包含在仓库 `dist` 目录；使用安装包无需自行编译。
+`dist` 包含 CCRecord 和 PreferenceLoader 2.2.6 的安装包。设备尚未安装 PreferenceLoader 时，先安装 `preferenceloader_2.2.6.deb`，再安装 `local.ccrecordaudio_0.1.8_iphoneos-arm.deb`，最后重启 SpringBoard。设备已有 PreferenceLoader 时，可以直接安装 CCRecord。
+
+随附的 PreferenceLoader 来自 BigBoss，按 GNU LGPL v3 分发。[原始安装包](http://apt.thebigboss.org/repofiles/cydia/debs2.0/preferenceloader_2.2.6.deb) · [2.2.6 源码](https://github.com/sbingner/preferenceloader/tree/56f477efc988e700db5ce37ae771c0405284dded) · [许可证](dist/PreferenceLoader-LICENSE.txt)
+
 编译需要 Python、Zig 0.14.1、支持 Mach-O 的 LLVM 链接器，以及 iOS 10.3 SDK。SDK 和编译器不包含在仓库内。
 可用环境变量 `RECORDER_ZIG`、`RECORDER_LINKER` 指定编译器和链接器的完整路径，或在忽略的 `.toolchain/local-tools.json` 中设置 `zig`、`linker` 路径。
 
